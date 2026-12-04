@@ -1,53 +1,135 @@
-//© A+ Computer Science  -  www.apluscompsci.com
-//Name -
-//Date -
-//Class -
-//Lab  -
+import java.util.Arrays;
+import java.util.AbstractCollection;
+import java.util.Iterator;
+import java.util.Queue;
+import java.util.NoSuchElementException;
 
-//ArrayList of ints
-//or
-//array of ints
-
-import java.util.ArrayList;
-import static java.lang.System.*;
-
-public class IntQueue
+public class IntQueue extends AbstractCollection<Integer> implements Queue<Integer>
 {
-	//pick your storage for the queue
-	//you can use the an array or an ArrayList
+   private Integer[] myQueue;
+   private int size = 0;
 
-	//option 1
-	private int[] rayOfInts;
-	private int numInts;
+   public IntQueue() {
+      myQueue = new Integer[16];
+   }
 
-	//option 2
-	private ArrayList<Integer> listOfInts;
+   public IntQueue(int size) {
+      myQueue = new Integer[size];
+   }
 
-	public IntQueue()
-	{
-	}
+   public int size() {
+      return size;
+   }
 
-	public void add(int item)
-	{
-	}
+   public boolean offer(Integer item) {
+      if (size == myQueue.length) {
+         return false;
+      }
 
-	public int remove()
-	{
-		return 0;
-	}
+      if (item == null) {
+         throw new NullPointerException();
+      }
 
-	public boolean isEmpty()
-	{
-		return false;
-	}
+      myQueue[size] = item;
+      size++;
+      return true;
+   }
 
-	public int peek()
-	{
-		return 0;
-	}
+   public Integer poll() {
+      if (isEmpty()) {
+         return null;
+      }
 
-	public String toString()
-	{
-		return "";
-	}
+      Integer removed = myQueue[0];
+
+      for (int i = 0; i < size - 1; i++) {
+         myQueue[i] = myQueue[i + 1];
+      }
+
+      size--;
+      myQueue[size] = null;
+
+      return removed;
+   }
+
+   public Integer peek() {
+      if (isEmpty()) {
+         return null;
+      }
+
+      return myQueue[0];
+   }
+
+   public boolean add(Integer item) {
+      if (!offer(item)) {
+         throw new IllegalStateException("Queue is full.");
+      }
+
+      return true;
+   }
+
+   public Integer remove() {
+      Integer removed = poll();
+
+      if (removed == null) {
+         throw new NoSuchElementException();
+      }
+
+      return removed;
+   }
+
+   public Integer element() {
+      Integer first = peek();
+
+      if (first == null) {
+         throw new NoSuchElementException();
+      }
+
+      return first;
+   }
+
+   public boolean isEmpty() {
+      return size == 0;
+   }
+
+   public void clear() {
+      for (int i = 0; i < myQueue.length; i++) {
+         myQueue[i] = null;
+      }
+
+      size = 0;
+   }
+
+   public String toString() {
+      return Arrays.toString(Arrays.copyOf(myQueue, size));
+   }
+
+   public Iterator<Integer> iterator() {
+      return new IntQueueIterator();
+   }
+
+   class IntQueueIterator implements Iterator<Integer> {
+      private int currentIndex = 0;
+
+      IntQueueIterator() { }
+
+      public boolean hasNext() {
+         return currentIndex < size;
+      }
+
+      public Integer next() {
+         if (!hasNext()) {
+            throw new NoSuchElementException();
+         }
+
+         return myQueue[currentIndex++];
+      }
+
+      public void remove() {
+         throw new UnsupportedOperationException(
+            "Remove operation is not supported."
+         );
+      }
+   }
 }
+
